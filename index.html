@@ -1,0 +1,2207 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAADU — Music, Cinema & Creator Social Platform</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for crisp UI & media icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <style>
+        /* Theme Variables: 3 Distinct Studio Themes */
+        :root, [data-theme="midnight"] {
+            --bg-main: #09090f;
+            --bg-surface: #12121c;
+            --bg-elevated: #1a1a29;
+            --bg-glass: rgba(18, 18, 28, 0.84);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #f59e0b;
+            --accent-glow: rgba(139, 92, 246, 0.35);
+            --badge-bg: rgba(139, 92, 246, 0.16);
+            --star-active: #fbbf24;
+            --heart-active: #f43f5e;
+            --like-active: #38bdf8;
+        }
+
+        [data-theme="daylight"] {
+            --bg-main: #f6f5f2;
+            --bg-surface: #ffffff;
+            --bg-elevated: #efede8;
+            --bg-glass: rgba(255, 255, 255, 0.88);
+            --border-color: rgba(15, 23, 42, 0.09);
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --accent-primary: #4f46e5;
+            --accent-secondary: #d97706;
+            --accent-glow: rgba(79, 70, 229, 0.2);
+            --badge-bg: rgba(79, 70, 229, 0.1);
+            --star-active: #f59e0b;
+            --heart-active: #e11d48;
+            --like-active: #0284c7;
+        }
+
+        [data-theme="velvet"] {
+            --bg-main: #12060a;
+            --bg-surface: #1d0b11;
+            --bg-elevated: #2b111a;
+            --bg-glass: rgba(29, 11, 17, 0.86);
+            --border-color: rgba(251, 191, 36, 0.14);
+            --text-primary: #fff1f2;
+            --text-secondary: #fda4af;
+            --text-muted: #be123c;
+            --accent-primary: #e11d48;
+            --accent-secondary: #fbbf24;
+            --accent-glow: rgba(225, 29, 72, 0.35);
+            --badge-bg: rgba(225, 29, 72, 0.18);
+            --star-active: #fbbf24;
+            --heart-active: #ff2e63;
+            --like-active: #38bdf8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+            overflow-x: hidden;
+            padding-bottom: 96px; /* Space for sticky player */
+        }
+
+        h1, h2, h3, .brand-font {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        .surface-card {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+        }
+
+        .elevated-box {
+            background-color: var(--bg-elevated);
+            border: 1px solid var(--border-color);
+        }
+
+        .glass-header {
+            background-color: var(--bg-glass);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .glass-player {
+            background-color: var(--bg-glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #ffffff;
+            box-shadow: 0 4px 15px var(--accent-glow);
+            transition: opacity 0.2s, transform 0.15s;
+        }
+        .btn-primary:hover {
+            opacity: 0.94;
+            transform: translateY(-1px);
+        }
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Custom Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 5px;
+            border-radius: 999px;
+            background: var(--border-color);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: var(--accent-secondary);
+            margin-top: -4px;
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        /* Equalizer Bars Animation */
+        @keyframes eqBounce {
+            0%, 100% { height: 25%; }
+            50% { height: 100%; }
+        }
+        .eq-bar {
+            width: 3px;
+            border-radius: 2px;
+            background: var(--accent-secondary);
+            animation: eqBounce 0.75s infinite ease-in-out;
+        }
+        .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+        .eq-bar:nth-child(3) { animation-delay: 0.35s; }
+        .eq-bar:nth-child(4) { animation-delay: 0.5s; }
+        .paused .eq-bar {
+            animation-play-state: paused;
+            height: 30% !important;
+        }
+
+        /* Hide scrollbars on horizontal category pills */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        /* Star Rating Hover Smoothness */
+        .star-btn {
+            transition: transform 0.15s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s ease;
+        }
+        .star-btn:hover {
+            transform: scale(1.28);
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-500 selection:text-white">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="glass-header sticky top-0 z-40 w-full">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+            <!-- Brand Logo -->
+            <div class="flex items-center gap-2.5 cursor-pointer shrink-0" onclick="navigateTo('feed')">
+                <div class="w-9 h-9 rounded-xl btn-primary flex items-center justify-center shadow-lg">
+                    <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="brand-font text-xl font-extrabold tracking-tight bg-gradient-to-r from-purple-400 via-pink-400 to-amber-400 bg-clip-text text-transparent">JAADU</span>
+                    <span class="hidden lg:inline-block text-[10px] uppercase tracking-widest px-1.5 py-0.5 rounded ml-1 font-semibold" style="background: var(--badge-bg); color: var(--accent-secondary);">Studio</span>
+                </div>
+            </div>
+
+            <!-- Real-Time Search Bar -->
+            <div class="relative flex-1 max-w-md">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-xs" style="color: var(--text-muted);"></i>
+                <input id="global-search" type="text" placeholder="Search 500+ songs, trailers, singers, directors..."
+                    oninput="handleSearch(this.value)"
+                    class="w-full pl-9 pr-8 py-2 text-xs sm:text-sm rounded-full elevated-box focus:outline-none focus:ring-2 focus:ring-purple-500/50 transition"
+                    style="color: var(--text-primary);">
+                <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs hover:opacity-80" style="color: var(--text-muted);">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- 3 THEME TOGGLE OPTIONS + USER CONTROLS -->
+            <div class="flex items-center gap-1.5 sm:gap-3 shrink-0">
+                <!-- 3-Option Theme Switcher -->
+                <div class="flex items-center p-1 rounded-full elevated-box" title="Switch Studio Theme">
+                    <button onclick="setTheme('midnight')" data-theme-btn="midnight"
+                        class="theme-pill px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1 transition"
+                        title="Midnight Studio (Dark)">
+                        <i class="fa-solid fa-moon text-purple-400"></i>
+                        <span class="hidden xl:inline">Midnight</span>
+                    </button>
+                    <button onclick="setTheme('daylight')" data-theme-btn="daylight"
+                        class="theme-pill px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1 transition"
+                        title="Daylight Gallery (Light)">
+                        <i class="fa-solid fa-sun text-amber-500"></i>
+                        <span class="hidden xl:inline">Daylight</span>
+                    </button>
+                    <button onclick="setTheme('velvet')" data-theme-btn="velvet"
+                        class="theme-pill px-2 sm:px-2.5 py-1 rounded-full text-xs font-medium flex items-center gap-1 transition"
+                        title="Cinema Velvet (Theatrical)">
+                        <i class="fa-solid fa-film text-rose-500"></i>
+                        <span class="hidden xl:inline">Velvet</span>
+                    </button>
+                </div>
+
+                <!-- Upload Button -->
+                <button onclick="openUploadModal()" class="btn-primary px-3 sm:px-4 py-2 rounded-full text-xs font-semibold flex items-center gap-1.5">
+                    <i class="fa-solid fa-plus"></i>
+                    <span class="hidden sm:inline">Upload</span>
+                </button>
+
+                <!-- Notifications Bell -->
+                <div class="relative">
+                    <button onclick="toggleNotifications()" class="w-9 h-9 rounded-full elevated-box flex items-center justify-center relative hover:opacity-80 transition">
+                        <i class="fa-regular fa-bell text-sm"></i>
+                        <span id="notif-dot" class="w-2 h-2 rounded-full bg-rose-500 absolute top-2 right-2"></span>
+                    </button>
+                    <!-- Notifications Dropdown -->
+                    <div id="notif-dropdown" class="hidden absolute right-0 mt-2 w-72 sm:w-80 surface-card rounded-2xl shadow-2xl p-3 z-50">
+                        <div class="flex items-center justify-between pb-2 mb-2 border-b" style="border-color: var(--border-color);">
+                            <span class="text-xs font-bold uppercase tracking-wider">Studio Activity</span>
+                            <button onclick="markNotificationsRead()" class="text-[11px] hover:underline" style="color: var(--accent-secondary);">Mark read</button>
+                        </div>
+                        <div id="notif-list" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+                    </div>
+                </div>
+
+                <!-- User Account / Profile Pill -->
+                <div id="nav-user-area"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN APP LAYOUT -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 pt-5 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- LEFT SIDEBAR: Navigation & Creator Card (Desktop) -->
+        <aside class="hidden lg:block lg:col-span-3 space-y-5">
+            <div class="sticky top-20 space-y-5">
+                <!-- Navigation Menu -->
+                <nav class="surface-card rounded-2xl p-3 space-y-1">
+                    <button onclick="navigateTo('feed')" data-nav="feed" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                        <i class="fa-solid fa-house w-5 text-center"></i>
+                        <span>Home Newsfeed</span>
+                    </button>
+                    <button onclick="navigateTo('library')" data-nav="library" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid fa-compact-disc w-5 text-center"></i>
+                            <span>500 Tracks Vault</span>
+                        </div>
+                        <span class="text-[10px] px-2 py-0.5 rounded-full font-bold" style="background: var(--badge-bg); color: var(--accent-secondary);">500</span>
+                    </button>
+                    <button onclick="navigateTo('charts')" data-nav="charts" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                        <i class="fa-solid fa-fire w-5 text-center"></i>
+                        <span>Top Rated Charts</span>
+                    </button>
+                    <button onclick="openUploadModal()" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                        <i class="fa-solid fa-cloud-arrow-up w-5 text-center"></i>
+                        <span>Upload Studio</span>
+                    </button>
+                    <button onclick="navigateTo('profile')" data-nav="profile" class="nav-item w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+                        <i class="fa-solid fa-user-astronaut w-5 text-center"></i>
+                        <span>Creator Profile</span>
+                    </button>
+                </nav>
+
+                <!-- Quick Studio Stats Card -->
+                <div class="surface-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Jaadu Network</span>
+                        <span class="flex items-center gap-1 text-[11px] text-emerald-400 font-medium">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Live Audio
+                        </span>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5 text-center">
+                        <div class="elevated-box rounded-xl p-2.5">
+                            <div id="stat-total-tracks" class="text-lg font-extrabold">500</div>
+                            <div class="text-[11px]" style="color: var(--text-secondary);">Playable Tracks</div>
+                        </div>
+                        <div class="elevated-box rounded-xl p-2.5">
+                            <div class="text-lg font-extrabold">48</div>
+                            <div class="text-[11px]" style="color: var(--text-secondary);">Verified Artists</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MOBILE BOTTOM-TOP NAV BAR (Visible on mobile/tablet) -->
+        <div class="lg:hidden col-span-1 flex items-center justify-between gap-1 surface-card rounded-2xl p-1.5">
+            <button onclick="navigateTo('feed')" data-nav="feed" class="nav-item flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1">
+                <i class="fa-solid fa-house"></i><span>Feed</span>
+            </button>
+            <button onclick="navigateTo('library')" data-nav="library" class="nav-item flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1">
+                <i class="fa-solid fa-music"></i><span>500 Tracks</span>
+            </button>
+            <button onclick="navigateTo('charts')" data-nav="charts" class="nav-item flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1">
+                <i class="fa-solid fa-trophy"></i><span>Charts</span>
+            </button>
+            <button onclick="navigateTo('profile')" data-nav="profile" class="nav-item flex-1 py-2 rounded-xl text-xs font-semibold flex flex-col items-center gap-1">
+                <i class="fa-solid fa-user"></i><span>Profile</span>
+            </button>
+        </div>
+
+        <!-- CENTER DYNAMIC VIEWPORT -->
+        <main class="lg:col-span-6 space-y-5 min-w-0">
+
+            <!-- VIEW 1: NEWSFEED -->
+            <section id="view-feed" class="space-y-5">
+                <!-- Creator Stories / Featured Spotlight Bar -->
+                <div class="surface-card rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Featured Creators & Premieres</span>
+                        <span class="text-[11px]" style="color: var(--text-muted);">Tap to filter by creator</span>
+                    </div>
+                    <div id="stories-bar" class="flex items-center gap-3 overflow-x-auto no-scrollbar pb-1"></div>
+                </div>
+
+                <!-- Quick Share Composer Box -->
+                <div class="surface-card rounded-2xl p-4">
+                    <div class="flex items-center gap-3">
+                        <div id="composer-avatar" class="w-10 h-10 rounded-full flex items-center justify-center font-bold text-white shrink-0 bg-gradient-to-tr from-purple-600 to-amber-500">J</div>
+                        <button onclick="openUploadModal()" class="flex-1 text-left px-4 py-2.5 rounded-full elevated-box text-xs sm:text-sm hover:opacity-90 transition truncate" style="color: var(--text-secondary);">
+                            Drop a new song, trailer, teaser, or production update...
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t text-xs font-medium" style="border-color: var(--border-color);">
+                        <button onclick="openUploadModal('Song')" class="py-1.5 rounded-xl hover:bg-white/5 flex items-center justify-center gap-1.5 text-purple-400">
+                            <i class="fa-solid fa-music"></i><span>Song</span>
+                        </button>
+                        <button onclick="openUploadModal('Music Video')" class="py-1.5 rounded-xl hover:bg-white/5 flex items-center justify-center gap-1.5 text-pink-400">
+                            <i class="fa-solid fa-video"></i><span>Music Video</span>
+                        </button>
+                        <button onclick="openUploadModal('Trailer')" class="py-1.5 rounded-xl hover:bg-white/5 flex items-center justify-center gap-1.5 text-amber-400">
+                            <i class="fa-solid fa-clapperboard"></i><span>Trailer</span>
+                        </button>
+                        <button onclick="openUploadModal('Announcement')" class="py-1.5 rounded-xl hover:bg-white/5 flex items-center justify-center gap-1.5 text-emerald-400">
+                            <i class="fa-solid fa-bullhorn"></i><span>Art Update</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Filter Pills -->
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                    <button onclick="setFeedCategory('All')" data-cat="All" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition">All Releases</button>
+                    <button onclick="setFeedCategory('Song')" data-cat="Song" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition"><i class="fa-solid fa-music mr-1"></i>Songs</button>
+                    <button onclick="setFeedCategory('Music Video')" data-cat="Music Video" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition"><i class="fa-solid fa-film mr-1"></i>Music Videos</button>
+                    <button onclick="setFeedCategory('Trailer')" data-cat="Trailer" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition"><i class="fa-solid fa-clapperboard mr-1"></i>Trailers</button>
+                    <button onclick="setFeedCategory('Teaser')" data-cat="Teaser" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition"><i class="fa-solid fa-bolt mr-1"></i>Teasers</button>
+                    <button onclick="setFeedCategory('Announcement')" data-cat="Announcement" class="cat-pill px-4 py-1.5 rounded-full text-xs font-semibold shrink-0 transition"><i class="fa-solid fa-palette mr-1"></i>Announcements</button>
+                </div>
+
+                <!-- Active Search/Creator Filter Banner -->
+                <div id="filter-banner" class="hidden surface-card rounded-xl px-4 py-2.5 flex items-center justify-between text-xs">
+                    <span id="filter-banner-text"></span>
+                    <button onclick="resetAllFilters()" class="font-bold underline" style="color: var(--accent-secondary);">Reset Filter</button>
+                </div>
+
+                <!-- Feed Stream Container -->
+                <div id="feed-container" class="space-y-5"></div>
+
+                <!-- Load More Button -->
+                <div id="load-more-wrapper" class="text-center py-4">
+                    <button onclick="loadMoreFeed()" class="px-6 py-2.5 rounded-full elevated-box text-xs font-bold hover:opacity-90 transition">
+                        Load More Productions (<span id="remaining-count">485</span> remaining)
+                    </button>
+                </div>
+            </section>
+
+            <!-- VIEW 2: 500 TRACKS VAULT (Full Searchable & Playable Directory) -->
+            <section id="view-library" class="hidden space-y-4">
+                <div class="surface-card rounded-2xl p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                        <div>
+                            <h2 class="text-lg font-extrabold flex items-center gap-2">
+                                <i class="fa-solid fa-compact-disc text-amber-400"></i>
+                                <span>Jaadu 500 Music Vault</span>
+                            </h2>
+                            <p class="text-xs" style="color: var(--text-secondary);">Every track is synthesized live via Jaadu WebAudio Engine — click any track to play.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="vault-genre-filter" onchange="renderLibraryView()" class="elevated-box rounded-xl px-3 py-1.5 text-xs font-medium focus:outline-none">
+                                <option value="All">All Genres</option>
+                                <option value="Indie Pop">Indie Pop</option>
+                                <option value="Sufi Fusion">Sufi Fusion</option>
+                                <option value="Synthwave">Synthwave</option>
+                                <option value="Cinematic Score">Cinematic Score</option>
+                                <option value="Lo-Fi Chill">Lo-Fi Chill</option>
+                                <option value="Hip-Hop / R&B">Hip-Hop / R&B</option>
+                                <option value="Classical Acoustic">Classical Acoustic</option>
+                            </select>
+                            <button onclick="playRandomTrack()" class="btn-primary px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0">
+                                <i class="fa-solid fa-shuffle mr-1"></i>Shuffle All
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Library Track Table -->
+                    <div id="library-list" class="divide-y" style="border-color: var(--border-color);"></div>
+
+                    <div id="library-pagination" class="flex items-center justify-between pt-4 mt-4 border-t text-xs" style="border-color: var(--border-color);">
+                        <button onclick="changeLibraryPage(-1)" id="lib-prev-btn" class="px-3.5 py-1.5 rounded-lg elevated-box font-semibold disabled:opacity-40">Previous 25</button>
+                        <span id="lib-page-info" class="font-medium" style="color: var(--text-secondary);">Showing 1–25 of 500</span>
+                        <button onclick="changeLibraryPage(1)" id="lib-next-btn" class="px-3.5 py-1.5 rounded-lg elevated-box font-semibold disabled:opacity-40">Next 25</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: TOP RATED CHARTS -->
+            <section id="view-charts" class="hidden space-y-4">
+                <div class="surface-card rounded-2xl p-5">
+                    <h2 class="text-lg font-extrabold mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-crown text-amber-400"></i>
+                        <span>Top Rated on Jaadu</span>
+                    </h2>
+                    <p class="text-xs mb-4" style="color: var(--text-secondary);">Ranked by community 5-star ratings and engagement across singers, directors & producers.</p>
+                    <div id="charts-list" class="space-y-3"></div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: CREATOR PROFILE PAGE -->
+            <section id="view-profile" class="hidden space-y-5">
+                <div id="profile-header-card" class="surface-card rounded-2xl overflow-hidden"></div>
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar">
+                    <button onclick="setProfileTab('All')" data-ptab="All" class="ptab-btn px-4 py-1.5 rounded-full text-xs font-semibold">All Works</button>
+                    <button onclick="setProfileTab('Song')" data-ptab="Song" class="ptab-btn px-4 py-1.5 rounded-full text-xs font-semibold">Songs</button>
+                    <button onclick="setProfileTab('Music Video')" data-ptab="Music Video" class="ptab-btn px-4 py-1.5 rounded-full text-xs font-semibold">Music Videos</button>
+                    <button onclick="setProfileTab('Trailer')" data-ptab="Trailer" class="ptab-btn px-4 py-1.5 rounded-full text-xs font-semibold">Trailers & Teasers</button>
+                    <button onclick="setProfileTab('Announcement')" data-ptab="Announcement" class="ptab-btn px-4 py-1.5 rounded-full text-xs font-semibold">Art Updates</button>
+                </div>
+                <div id="profile-posts-container" class="space-y-5"></div>
+            </section>
+
+        </main>
+
+        <!-- RIGHT SIDEBAR: Top Creators & Live Visualizer Preview (Desktop) -->
+        <aside class="hidden lg:block lg:col-span-3 space-y-5">
+            <div class="sticky top-20 space-y-5">
+                <!-- Who to Follow (Singers, Directors, Producers, Actors) -->
+                <div class="surface-card rounded-2xl p-4">
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-secondary);">Creators to Follow</h3>
+                        <span class="text-[11px]" style="color: var(--accent-secondary);">Verified</span>
+                    </div>
+                    <div id="suggested-creators" class="space-y-3"></div>
+                </div>
+
+                <!-- Mini Studio Guide -->
+                <div class="surface-card rounded-2xl p-4 text-xs space-y-2" style="color: var(--text-secondary);">
+                    <div class="font-bold text-sm" style="color: var(--text-primary);">How Jaadu Works</div>
+                    <p><i class="fa-solid fa-play text-purple-400 mr-1.5"></i>Click <strong>Play</strong> on any of the 500 tracks to stream live synthesized music.</p>
+                    <p><i class="fa-solid fa-star text-amber-400 mr-1.5"></i>Hover over the <strong>5 stars</strong> on any post to preview and submit your rating.</p>
+                    <p><i class="fa-solid fa-user-plus text-emerald-400 mr-1.5"></i>Create a <strong>Singer, Director, Producer, or Actor</strong> account to publish your own works.</p>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- PERSISTENT BOTTOM STICKY AUDIO PLAYER -->
+    <div id="sticky-player" class="glass-player fixed bottom-0 left-0 right-0 z-40 px-3 sm:px-6 py-2.5">
+        <div class="max-w-7xl mx-auto flex items-center justify-between gap-3 sm:gap-6">
+            <!-- Current Track Info -->
+            <div class="flex items-center gap-3 min-w-0 w-1/3 sm:w-1/4">
+                <div id="player-cover" class="w-11 h-11 rounded-xl shrink-0 flex items-center justify-center text-white font-bold shadow-md relative overflow-hidden bg-gradient-to-br from-purple-600 to-amber-500">
+                    <i class="fa-solid fa-music"></i>
+                </div>
+                <div class="min-w-0">
+                    <div id="player-title" class="text-xs sm:text-sm font-bold truncate">Select a track from 500 songs</div>
+                    <div id="player-artist" class="text-[11px] truncate" style="color: var(--text-secondary);">Jaadu Studio Synth Ready</div>
+                </div>
+            </div>
+
+            <!-- Playback Controls & Scrubber -->
+            <div class="flex flex-col items-center flex-1 max-w-xl">
+                <div class="flex items-center gap-4 sm:gap-6 mb-1">
+                    <button onclick="playPrevTrack()" class="text-xs sm:text-sm hover:opacity-80 transition" title="Previous">
+                        <i class="fa-solid fa-backward-step"></i>
+                    </button>
+                    <button id="player-play-btn" onclick="togglePlayPause()" class="w-9 h-9 rounded-full btn-primary flex items-center justify-center text-sm shadow-lg" title="Play / Pause">
+                        <i id="player-play-icon" class="fa-solid fa-play ml-0.5"></i>
+                    </button>
+                    <button onclick="playNextTrack()" class="text-xs sm:text-sm hover:opacity-80 transition" title="Next">
+                        <i class="fa-solid fa-forward-step"></i>
+                    </button>
+                    <button onclick="openCinemaModalForCurrent()" id="player-video-btn" class="hidden sm:flex items-center gap-1 text-[11px] px-2.5 py-1 rounded-full elevated-box hover:opacity-80" title="Open Cinema Visualizer">
+                        <i class="fa-solid fa-expand text-amber-400"></i>
+                        <span>Stage View</span>
+                    </button>
+                </div>
+                <div class="w-full flex items-center gap-2 text-[10px] font-mono" style="color: var(--text-secondary);">
+                    <span id="player-current-time">0:00</span>
+                    <input id="player-seek" type="range" min="0" max="100" value="0" oninput="seekAudio(this.value)" class="flex-1">
+                    <span id="player-duration">0:00</span>
+                </div>
+            </div>
+
+            <!-- Volume & Equalizer Indicator -->
+            <div class="hidden md:flex items-center justify-end gap-3 w-1/4">
+                <div id="player-eq" class="flex items-end gap-0.5 h-4 paused">
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                    <div class="eq-bar"></div>
+                </div>
+                <i class="fa-solid fa-volume-high text-xs" style="color: var(--text-secondary);"></i>
+                <input id="player-volume" type="range" min="0" max="100" value="75" oninput="setVolume(this.value)" class="w-20">
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 1: AUTHENTICATION (SIGN UP / LOG IN) -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="surface-card rounded-3xl max-w-md w-full p-6 shadow-2xl relative animate-[fadeIn_0.2s_ease]">
+            <button onclick="closeModal('auth-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full elevated-box flex items-center justify-center text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 rounded-2xl btn-primary mx-auto flex items-center justify-center text-xl mb-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                </div>
+                <h2 class="text-xl font-extrabold">Join Jaadu Studio</h2>
+                <p class="text-xs mt-1" style="color: var(--text-secondary);">Create your Singer, Director, Producer, or Actor profile</p>
+            </div>
+
+            <!-- Auth Tabs -->
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl elevated-box mb-4 text-xs font-bold">
+                <button id="auth-tab-signup" onclick="switchAuthTab('signup')" class="py-2 rounded-lg btn-primary">Create Account</button>
+                <button id="auth-tab-login" onclick="switchAuthTab('login')" class="py-2 rounded-lg">Sign In</button>
+            </div>
+
+            <!-- Sign Up Form -->
+            <form id="signup-form" onsubmit="handleSignup(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1">Stage / Full Name</label>
+                    <input type="text" id="signup-name" required placeholder="e.g., Arijit Sen / Kabir Khan" class="w-full px-3.5 py-2.5 rounded-xl elevated-box focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block font-semibold mb-1">Username Handle</label>
+                        <input type="text" id="signup-handle" required placeholder="@arijitsen" class="w-full px-3.5 py-2.5 rounded-xl elevated-box focus:outline-none focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Creative Role</label>
+                        <select id="signup-role" class="w-full px-3 py-2.5 rounded-xl elevated-box focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <option value="Singer">🎤 Singer / Vocalist</option>
+                            <option value="Director">🎬 Film / MV Director</option>
+                            <option value="Producer">🎛️ Music / Film Producer</option>
+                            <option value="Actor">🎭 Actor / Performer</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Email</label>
+                    <input type="email" id="signup-email" required placeholder="artist@jaadu.studio" class="w-full px-3.5 py-2.5 rounded-xl elevated-box focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Artist Bio</label>
+                    <textarea id="signup-bio" rows="2" placeholder="Tell fans about your music, films, and upcoming releases..." class="w-full px-3.5 py-2 rounded-xl elevated-box focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl btn-primary font-bold text-sm mt-2">Launch My Creator Profile</button>
+            </form>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)" class="hidden space-y-3 text-xs">
+                <div>
+                    <label class="block font-semibold mb-1">Email or Handle</label>
+                    <input type="text" id="login-identifier" required placeholder="@aria_melody or aria@jaadu.studio" class="w-full px-3.5 py-2.5 rounded-xl elevated-box focus:outline-none">
+                </div>
+                <div>
+                    <label class="block font-semibold mb-1">Password</label>
+                    <input type="password" id="login-password" required value="jaadu2026" class="w-full px-3.5 py-2.5 rounded-xl elevated-box focus:outline-none">
+                </div>
+                <button type="submit" class="w-full py-3 rounded-xl btn-primary font-bold text-sm">Sign In to Studio</button>
+            </form>
+
+            <div class="mt-4 pt-3 border-t text-center" style="border-color: var(--border-color);">
+                <button onclick="loginAsDemoCreator()" class="text-xs font-semibold hover:underline" style="color: var(--accent-secondary);">
+                    <i class="fa-solid fa-bolt mr-1"></i>Instant 1-Click Demo Creator Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: UPLOAD STUDIO (PUBLISH SONG, VIDEO, TRAILER, TEASER, ANNOUNCEMENT) -->
+    <div id="upload-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="surface-card rounded-3xl max-w-lg w-full p-6 shadow-2xl relative my-auto">
+            <button onclick="closeModal('upload-modal')" class="absolute top-4 right-4 w-8 h-8 rounded-full elevated-box flex items-center justify-center text-xs">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+            <h2 class="text-lg font-extrabold flex items-center gap-2 mb-1">
+                <i class="fa-solid fa-cloud-arrow-up text-purple-400"></i>
+                <span>Publish to Jaadu Feed</span>
+            </h2>
+            <p class="text-xs mb-4" style="color: var(--text-secondary);">Share your new song, music video, film trailer, teaser, or art announcement.</p>
+
+            <form onsubmit="handlePublishPost(event)" class="space-y-3.5 text-xs">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-semibold mb-1">Release Category</label>
+                        <select id="upload-category" onchange="toggleUploadFields()" class="w-full px-3 py-2.5 rounded-xl elevated-box font-semibold focus:outline-none">
+                            <option value="Song">🎵 Song (Audio Track)</option>
+                            <option value="Music Video">🎬 Music Video</option>
+                            <option value="Trailer">🎞️ Official Trailer</option>
+                            <option value="Teaser">⚡ Teaser Promo</option>
+                            <option value="Announcement">📢 Art / Work Announcement</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-semibold mb-1">Genre / Vibe</label>
+                        <select id="upload-genre" class="w-full px-3 py-2.5 rounded-xl elevated-box font-semibold focus:outline-none">
+                            <option value="Indie Pop">Indie Pop</option>
+                            <option value="Sufi Fusion">Sufi Fusion</option>
+                            <option value="Synthwave">Synthwave</option>
+                            <option value="Cinematic Score">Cinematic Score</option>
+                            <option value="Lo-Fi Chill">Lo-Fi Chill</option>
+                            <option value="Hip-Hop / R&B">Hip-Hop / R&B</option>
+                            <option value="Classical Acoustic">Classical Acoustic</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1">Production Title</label>
+                    <input type="text" id="upload-title" required placeholder="e.g., Midnight Monsoon (Official Audio)" class="w-full px-3.5 py-2.5 rounded-xl elevated-box focus:outline-none focus:ring-2 focus:ring-purple-500">
+                </div>
+
+                <div>
+                    <label class="block font-semibold mb-1">Caption & Credits</label>
+                    <textarea id="upload-caption" rows="3" required placeholder="Write a caption, tag co-producers, directors, or share behind-the-scenes stories... #JaaduPremiere" class="w-full px-3.5 py-2.5 rounded-xl elevated-box focus:outline-none focus:ring-2 focus:ring-purple-500"></textarea>
+                </div>
+
+                <!-- Optional Local Media File Upload -->
+                <div class="elevated-box rounded-2xl p-3 border-dashed border-2" style="border-color: var(--border-color);">
+                    <label class="flex flex-col items-center justify-center cursor-pointer py-2 text-center">
+                        <i class="fa-solid fa-file-audio text-xl mb-1 text-amber-400"></i>
+                        <span id="upload-file-label" class="font-semibold">Attach Audio / Video / Cover File (Optional)</span>
+                        <span class="text-[11px] mt-0.5" style="color: var(--text-muted);">Supports MP3, WAV, MP4, WebM, JPG, PNG — or auto-generates studio synth & cinema stage!</span>
+                        <input type="file" id="upload-file-input" accept="audio/*,video/*,image/*" onchange="handleFileSelect(this)" class="hidden">
+                    </label>
+                </div>
+
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('upload-modal')" class="px-4 py-2.5 rounded-xl elevated-box font-semibold">Cancel</button>
+                    <button type="submit" class="px-6 py-2.5 rounded-xl btn-primary font-bold">Publish Now</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CINEMA & VISUALIZER STAGE MODAL (WATCH MUSIC VIDEOS, TRAILERS, TEASERS) -->
+    <div id="cinema-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-6">
+        <div class="surface-card rounded-3xl max-w-4xl w-full overflow-hidden shadow-2xl border border-white/10">
+            <!-- Top Bar -->
+            <div class="px-5 py-3.5 flex items-center justify-between border-b" style="border-color: var(--border-color);">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span id="cinema-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-rose-600 text-white">MUSIC VIDEO</span>
+                    <h3 id="cinema-title" class="font-bold text-sm sm:text-base truncate">Cinema Stage</h3>
+                </div>
+                <button onclick="closeCinemaModal()" class="w-8 h-8 rounded-full elevated-box flex items-center justify-center text-xs hover:opacity-80">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Video / Canvas Stage -->
+            <div class="relative bg-black aspect-video w-full flex items-center justify-center overflow-hidden">
+                <video id="cinema-real-video" class="hidden w-full h-full object-contain" controls></video>
+                <canvas id="cinema-canvas" class="w-full h-full block"></canvas>
+
+                <!-- Overlay Play Button when paused -->
+                <button id="cinema-center-play" onclick="togglePlayPause()" class="absolute w-16 h-16 rounded-full btn-primary flex items-center justify-center text-2xl shadow-2xl">
+                    <i class="fa-solid fa-play ml-1"></i>
+                </button>
+
+                <!-- Cinema Caption Overlay -->
+                <div class="absolute bottom-3 left-4 right-4 flex items-center justify-between pointer-events-none">
+                    <div class="bg-black/65 backdrop-blur-md px-3.5 py-1.5 rounded-xl text-xs text-white max-w-xl truncate">
+                        <span id="cinema-artist-tag" class="font-bold text-amber-400 mr-2">@artist</span>
+                        <span id="cinema-caption-overlay">Streaming in Jaadu Cinema HD</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Controls -->
+            <div class="p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <button onclick="togglePlayPause()" class="btn-primary px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-2">
+                        <i id="cinema-play-icon" class="fa-solid fa-play"></i>
+                        <span id="cinema-play-text">Play</span>
+                    </button>
+                    <button onclick="playNextTrack()" class="elevated-box px-3.5 py-2 rounded-xl text-xs font-semibold">
+                        Next Premiere <i class="fa-solid fa-forward-step ml-1"></i>
+                    </button>
+                </div>
+                <div id="cinema-rating-box" class="flex items-center gap-2 text-xs"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT APPLICATION ENGINE -->
+    <script>
+        /* ==========================================================================
+           1. STATE & DATA INITIALIZATION (500 PLAYABLE TRACKS + RICH SOCIAL DATA)
+           ========================================================================== */
+        const STORAGE_KEYS = {
+            USER: 'jaadu_current_user_v1',
+            POSTS: 'jaadu_user_posts_v1',
+            INTERACTIONS: 'jaadu_interactions_v1',
+            THEME: 'jaadu_theme_v1'
+        };
+
+        const ROLES = ['Singer', 'Director', 'Producer', 'Actor'];
+        const CATEGORIES = ['Song', 'Music Video', 'Trailer', 'Teaser', 'Announcement'];
+        const GENRES = ['Indie Pop', 'Sufi Fusion', 'Synthwave', 'Cinematic Score', 'Lo-Fi Chill', 'Hip-Hop / R&B', 'Classical Acoustic'];
+
+        const CREATORS_POOL = [
+            { id: 'c1', name: 'Aarav Malhotra', handle: '@aarav_vocals', role: 'Singer', followers: 48200, verified: true, color: 'from-purple-600 to-indigo-600', bio: 'Playback singer & indie composer crafting midnight acoustic ballads.' },
+            { id: 'c2', name: 'Zoya Qureshi', handle: '@zoyadirects', role: 'Director', followers: 63900, verified: true, color: 'from-rose-600 to-amber-500', bio: 'Award-winning music video & feature film director. Visual storyteller.' },
+            { id: 'c3', name: 'Rohan Kulkarni', handle: '@rohanbeats', role: 'Producer', followers: 91400, verified: true, color: 'from-emerald-500 to-teal-700', bio: 'Platinum music producer blending analog synths with classical ragas.' },
+            { id: 'c4', name: 'Meera Kapoor', handle: '@meerakapoor', role: 'Actor', followers: 124000, verified: true, color: 'from-amber-500 to-pink-600', bio: 'Lead actor starring in musical dramas & indie cinema.' },
+            { id: 'c5', name: 'Kabir Sen', handle: '@kabir_sufi', role: 'Singer', followers: 37500, verified: true, color: 'from-blue-600 to-violet-600', bio: 'Sufi rock vocalist touring across South Asia & Europe.' },
+            { id: 'c6', name: 'Nandini Rao', handle: '@nandinicinema', role: 'Director', followers: 29800, verified: true, color: 'from-fuchsia-600 to-purple-800', bio: 'Cinematographer & trailer editor obsessed with neon noir aesthetics.' },
+            { id: 'c7', name: 'Devansh Verma', handle: '@devansh_studio', role: 'Producer', followers: 52100, verified: true, color: 'from-orange-500 to-red-600', bio: 'Executive film & sound producer at Jaadu Records.' },
+            { id: 'c8', name: 'Tara Deshmukh', handle: '@taraperforms', role: 'Actor', followers: 84300, verified: true, color: 'from-cyan-500 to-blue-600', bio: 'Actor, contemporary dancer, and featured lead in 14 music videos.' }
+        ];
+
+        const TRACK_ADJECTIVES = ['Midnight', 'Golden', 'Velvet', 'Monsoon', 'Electric', 'Silent', 'Crimson', 'Sapphire', 'Eternal', 'Neon', 'Broken', 'Sacred', 'Wild', 'Distant', 'Silver', 'Mystic', 'Burning', 'Lunar', 'Floating', 'Royal'];
+        const TRACK_NOUNS = ['Echoes', 'Horizon', 'Mirage', 'Symphony', 'Rain', 'Heartbeat', 'Rhapsody', 'Shadows', 'Starlight', 'Lullaby', 'Fireflies', 'Overture', 'Waves', 'Memories', 'Dreams', 'Kathak', 'Pulse', 'Solitude', 'Journey', 'Jaadu'];
+        const COVER_GRADIENTS = [
+            'linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%)',
+            'linear-gradient(135deg, #f59e0b 0%, #ef4444 50%, #7c3aed 100%)',
+            'linear-gradient(135deg, #0ea5e9 0%, #2563eb 50%, #1e1b4b 100%)',
+            'linear-gradient(135deg, #10b981 0%, #059669 50%, #064e3b 100%)',
+            'linear-gradient(135deg, #e11d48 0%, #9f1239 50%, #1f2937 100%)',
+            'linear-gradient(135deg, #8b5cf6 0%, #d946ef 50%, #f97316 100%)',
+            'linear-gradient(135deg, #14b8a6 0%, #6366f1 50%, #312e81 100%)'
+        ];
+
+        const SAMPLE_COMMENTS = [
+            { user: 'Aarav Malhotra', role: 'Singer', text: 'The harmonic progression in the chorus gives pure goosebumps! 🔥', time: '12m ago' },
+            { user: 'Zoya Qureshi', role: 'Director', text: 'Framing and color grading on this piece are cinema-grade.', time: '34m ago' },
+            { user: 'Rohan Kulkarni', role: 'Producer', text: 'Mastered to perfection. That sub-bass sits cleanly in the mix.', time: '1h ago' },
+            { user: 'Meera Kapoor', role: 'Actor', text: 'Listening to this on repeat while prepping for my next shoot!', time: '2h ago' }
+        ];
+
+        let appState = {
+            currentUser: null,
+            items: [], // All 500+ items (Songs, Videos, Trailers, Teasers, Announcements)
+            interactions: {}, // { [itemId]: { liked: bool, loved: bool, userRating: number, comments: [] } }
+            followedCreators: new Set(['c1', 'c2']),
+            currentView: 'feed',
+            feedCategory: 'All',
+            searchQuery: '',
+            creatorFilter: null,
+            feedLimit: 15,
+            libraryPage: 1,
+            profileTab: 'All',
+            currentTrackIndex: 0,
+            isPlaying: false,
+            trackProgress: 0, // seconds
+            trackDuration: 185, // seconds
+            volume: 0.75,
+            pendingUploadFileUrl: null,
+            pendingUploadFileType: null
+        };
+
+        /* ==========================================================================
+           2. GENERATE 500 DISTINCT, LISTENABLE TRACKS & MEDIA POSTS
+           ========================================================================== */
+        function generateCatalog() {
+            const generated = [];
+
+            // Curated Top Featured Posts (diverse categories right at the top of the feed)
+            const featuredSeeds = [
+                { title: 'Ishq-e-Jaadu (Official Studio Master)', category: 'Song', genre: 'Sufi Fusion', creatorIdx: 0, caption: 'Recorded live at 3 AM with acoustic sarangi and analog warmth. Put your headphones on and rate this track! 🎧✨ #JaaduOriginals #SufiFusion', rating: 4.9, votes: 428 },
+                { title: 'NEON MONSOON — Official Music Video', category: 'Music Video', genre: 'Synthwave', creatorIdx: 1, caption: 'Directed on anamorphic lenses across Mumbai rain-slicked streets. Starring @meerakapoor & music by @rohanbeats. Watch in Stage View! 🎬🌧️', rating: 4.8, votes: 312 },
+                { title: 'THE LAST SYMPHONY — Theatrical Trailer (2026)', category: 'Trailer', genre: 'Cinematic Score', creatorIdx: 6, caption: 'Four musicians. One forgotten opera house. Our official 2-minute theatrical trailer is finally here! Tell us what you think in the comments. 🎞️🔥', rating: 4.9, votes: 589 },
+                { title: 'KATHAK IN THE DARK — First Look Teaser', category: 'Teaser', genre: 'Classical Acoustic', creatorIdx: 3, caption: '45 seconds of pure rhythm and emotion from my upcoming dance-drama film. Full trailer drops Friday! 🎭⚡', rating: 4.7, votes: 245 },
+                { title: 'Studio Announcement: Open Vocalist Auditions for Album IV', category: 'Announcement', genre: 'Indie Pop', creatorIdx: 2, caption: 'Calling all indie singers & lyricists on Jaadu! We are scouting 4 fresh voices for our upcoming collaborative EP. Drop your track links below! 🎛️📢', rating: 4.8, votes: 194 }
+            ];
+
+            for (let i = 0; i < 500; i++) {
+                const isFeatured = i < featuredSeeds.length;
+                const seed = isFeatured ? featuredSeeds[i] : null;
+                const creator = isFeatured ? CREATORS_POOL[seed.creatorIdx] : CREATORS_POOL[i % CREATORS_POOL.length];
+
+                // Ensure at least 420+ are playable Songs and the rest are Music Videos, Trailers, Teasers, Announcements
+                let category = 'Song';
+                if (isFeatured) {
+                    category = seed.category;
+                } else if (i % 14 === 0) {
+                    category = 'Music Video';
+                } else if (i % 19 === 0) {
+                    category = 'Trailer';
+                } else if (i % 23 === 0) {
+                    category = 'Teaser';
+                } else if (i % 29 === 0) {
+                    category = 'Announcement';
+                }
+
+                const adj = TRACK_ADJECTIVES[i % TRACK_ADJECTIVES.length];
+                const noun = TRACK_NOUNS[(i * 7 + Math.floor(i / 5)) % TRACK_NOUNS.length];
+                const versionSuffix = i >= 20 ? ` (Vol. ${Math.floor(i / 20) + 1})` : '';
+                const title = isFeatured ? seed.title : `${adj} ${noun}${versionSuffix}`;
+                const genre = isFeatured ? seed.genre : GENRES[i % GENRES.length];
+                const durationSec = 135 + ((i * 19) % 165); // Between 2:15 and 5:00
+                const avgRating = isFeatured ? seed.rating : Number((4.1 + ((i * 13) % 9) * 0.1).toFixed(1));
+                const ratingCount = isFeatured ? seed.votes : 24 + ((i * 17) % 340);
+
+                const caption = isFeatured ? seed.caption : (
+                    category === 'Song' ? `Track #${i + 1} from the ${genre} sessions. Produced with warm analog textures and live vocals. Rate 1–5 stars below! 🎵` :
+                    category === 'Music Video' ? `Official visual cut for "${title}". Shot on location with natural twilight grading. 🎬✨` :
+                    category === 'Trailer' ? `Official preview trailer for our upcoming ${genre} anthology production. Turn the volume up! 🎞️` :
+                    category === 'Teaser' ? `Exclusive 60-second teaser drop! Full production releasing soon on Jaadu. ⚡` :
+                    `Production Diary #${i + 1}: Wrapping up sound design and rehearsals with the crew. Grateful for this creative community! 🎨📢`
+                );
+
+                generated.push({
+                    id: `track_${i + 1}`,
+                    trackNumber: i + 1,
+                    title,
+                    category,
+                    genre,
+                    creator,
+                    caption,
+                    durationSec,
+                    gradient: COVER_GRADIENTS[i % COVER_GRADIENTS.length],
+                    likes: 85 + ((i * 29) % 1400),
+                    loves: 42 + ((i * 19) % 850),
+                    avgRating,
+                    ratingCount,
+                    plays: 1200 + ((i * 313) % 95000),
+                    timestamp: i === 0 ? 'Just now' : i < 10 ? `${i * 14}m ago` : `${Math.floor(i / 10) + 1}h ago`,
+                    // Musical seed parameters for Web Audio Synthesizer
+                    synthSeed: {
+                        baseFreq: 130.81 * Math.pow(1.059463, (i % 12)), // C3 to B3 chromatic root
+                        scaleType: i % 3 === 0 ? 'minor' : (i % 3 === 1 ? 'pentatonic' : 'dorian'),
+                        tempo: 82 + ((i * 7) % 48),
+                        waveform: i % 4 === 0 ? 'triangle' : (i % 4 === 1 ? 'sine' : 'sawtooth')
+                    },
+                    comments: [
+                        SAMPLE_COMMENTS[i % SAMPLE_COMMENTS.length],
+                        SAMPLE_COMMENTS[(i + 2) % SAMPLE_COMMENTS.length]
+                    ]
+                });
+            }
+
+            // Load any user-created posts from localStorage
+            try {
+                const savedUserPosts = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS) || '[]');
+                if (Array.isArray(savedUserPosts) && savedUserPosts.length > 0) {
+                    return [...savedUserPosts, ...generated];
+                }
+            } catch (e) {
+                console.warn('Could not load saved posts', e);
+            }
+
+            return generated;
+        }
+
+        /* ==========================================================================
+           3. WEB AUDIO API LIVE MUSIC SYNTHESIZER (MAKES ALL 500 TRACKS LISTENABLE)
+           ========================================================================== */
+        class JaaduAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.stepInterval = null;
+                this.progressInterval = null;
+                this.stepIndex = 0;
+                this.currentItem = null;
+            }
+
+            initContext() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                    this.masterGain = this.ctx.createGain();
+                    this.masterGain.gain.value = appState.volume * 0.35;
+                    this.masterGain.connect(this.ctx.destination);
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            startTrack(item) {
+                this.stopLoops();
+                this.currentItem = item;
+                this.initContext();
+
+                const seed = item.synthSeed || { baseFreq: 174.61, scaleType: 'pentatonic', tempo: 100, waveform: 'triangle' };
+                const stepMs = Math.round((60 / seed.tempo) * 500); // Eighth-note pulse
+
+                const scales = {
+                    pentatonic: [0, 3, 5, 7, 10, 12, 15, 17],
+                    minor: [0, 2, 3, 5, 7, 8, 10, 12],
+                    dorian: [0, 2, 3, 5, 7, 9, 10, 12]
+                };
+                const intervals = scales[seed.scaleType] || scales.pentatonic;
+
+                this.stepIndex = 0;
+                this.playNoteStep(seed, intervals);
+
+                this.stepInterval = setInterval(() => {
+                    if (!appState.isPlaying) return;
+                    this.stepIndex++;
+                    this.playNoteStep(seed, intervals);
+                }, stepMs);
+
+                this.progressInterval = setInterval(() => {
+                    if (!appState.isPlaying) return;
+                    appState.trackProgress += 0.25;
+                    if (appState.trackProgress >= appState.trackDuration) {
+                        playNextTrack();
+                        return;
+                    }
+                    updatePlayerProgressUI();
+                }, 250);
+            }
+
+            playNoteStep(seed, intervals) {
+                if (!this.ctx || !appState.isPlaying) return;
+                const now = this.ctx.currentTime;
+
+                // Melodic lead note
+                const patternIdx = (this.stepIndex * 3 + (this.stepIndex % 4)) % intervals.length;
+                const semitone = intervals[patternIdx];
+                const freq = seed.baseFreq * Math.pow(2, semitone / 12) * (this.stepIndex % 8 === 0 ? 2 : 1);
+
+                const osc = this.ctx.createOscillator();
+                const noteGain = this.ctx.createGain();
+                const filter = this.ctx.createBiquadFilter();
+
+                osc.type = seed.waveform;
+                osc.frequency.setValueAtTime(freq, now);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(1400, now);
+                filter.frequency.exponentialRampToValueAtTime(420, now + 0.38);
+
+                noteGain.gain.setValueAtTime(0.001, now);
+                noteGain.gain.linearRampToValueAtTime(0.28, now + 0.03);
+                noteGain.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+
+                osc.connect(filter);
+                filter.connect(noteGain);
+                noteGain.connect(this.masterGain);
+
+                osc.start(now);
+                osc.stop(now + 0.45);
+
+                // Warm Bass / Pad on every 4th beat
+                if (this.stepIndex % 4 === 0) {
+                    const bassOsc = this.ctx.createOscillator();
+                    const bassGain = this.ctx.createGain();
+                    bassOsc.type = 'sine';
+                    bassOsc.frequency.setValueAtTime(seed.baseFreq * 0.5, now);
+
+                    bassGain.gain.setValueAtTime(0.001, now);
+                    bassGain.gain.linearRampToValueAtTime(0.35, now + 0.05);
+                    bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.9);
+
+                    bassOsc.connect(bassGain);
+                    bassGain.connect(this.masterGain);
+                    bassOsc.start(now);
+                    bassOsc.stop(now + 0.95);
+                }
+            }
+
+            setVolume(val) {
+                if (this.masterGain && this.ctx) {
+                    this.masterGain.gain.setValueAtTime(val * 0.35, this.ctx.currentTime);
+                }
+            }
+
+            stopLoops() {
+                if (this.stepInterval) clearInterval(this.stepInterval);
+                if (this.progressInterval) clearInterval(this.progressInterval);
+            }
+        }
+
+        const audioEngine = new JaaduAudioEngine();
+
+        /* ==========================================================================
+           4. CINEMA CANVAS VISUALIZER (FOR MUSIC VIDEOS, TRAILERS & TEASERS)
+           ========================================================================== */
+        let cinemaAnimId = null;
+
+        function startCinemaVisualizer() {
+            const canvas = document.getElementById('cinema-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+
+            function resizeCanvas() {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width || 800;
+                canvas.height = rect.height || 450;
+            }
+            resizeCanvas();
+
+            let phase = 0;
+            function draw() {
+                cinemaAnimId = requestAnimationFrame(draw);
+                const w = canvas.width;
+                const h = canvas.height;
+                const item = appState.items[appState.currentTrackIndex];
+
+                // Rich cinema gradient backdrop
+                const grad = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, w * 0.7);
+                grad.addColorStop(0, '#2e1065');
+                grad.addColorStop(0.5, '#111827');
+                grad.addColorStop(1, '#030712');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, w, h);
+
+                if (appState.isPlaying) phase += 0.04;
+
+                // Animated Cinema Light Rings & Audio Spectrum Bars
+                const barCount = 48;
+                const barWidth = (w * 0.72) / barCount;
+                const startX = w * 0.14;
+
+                for (let i = 0; i < barCount; i++) {
+                    const wave = appState.isPlaying
+                        ? Math.abs(Math.sin(phase + i * 0.28) * Math.cos(phase * 0.7 - i * 0.15))
+                        : 0.12;
+                    const barH = 18 + wave * (h * 0.38);
+                    const x = startX + i * barWidth;
+                    const y = h * 0.55 - barH * 0.5;
+
+                    ctx.fillStyle = i % 2 === 0 ? 'rgba(168, 85, 247, 0.85)' : 'rgba(245, 158, 11, 0.85)';
+                    ctx.beginPath();
+                    ctx.roundRect(x, y, Math.max(3, barWidth - 4), barH, 4);
+                    ctx.fill();
+                }
+
+                // Center Title Typography inside Cinema Canvas
+                if (item) {
+                    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                    ctx.font = 'bold 22px "Plus Jakarta Sans", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText(item.title, w / 2, h * 0.24);
+
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.font = '600 13px "Inter", sans-serif';
+                    ctx.fillText(`${item.creator.name} (${item.creator.role}) • ${item.genre}`, w / 2, h * 0.31);
+                }
+            }
+            if (cinemaAnimId) cancelAnimationFrame(cinemaAnimId);
+            draw();
+        }
+
+        /* ==========================================================================
+           5. THEME SWITCHER (3 OPTIONS: MIDNIGHT, DAYLIGHT, VELVET)
+           ========================================================================== */
+        function setTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            localStorage.setItem(STORAGE_KEYS.THEME, themeName);
+
+            document.querySelectorAll('.theme-pill').forEach(btn => {
+                if (btn.dataset.themeBtn === themeName) {
+                    btn.classList.add('btn-primary');
+                } else {
+                    btn.classList.remove('btn-primary');
+                }
+            });
+        }
+
+        /* ==========================================================================
+           6. AUTHENTICATION & USER PROFILE MANAGEMENT
+           ========================================================================== */
+        function loadUserState() {
+            try {
+                const savedUser = JSON.parse(localStorage.getItem(STORAGE_KEYS.USER));
+                if (savedUser) appState.currentUser = savedUser;
+
+                const savedInteractions = JSON.parse(localStorage.getItem(STORAGE_KEYS.INTERACTIONS));
+                if (savedInteractions) appState.interactions = savedInteractions;
+            } catch (e) {
+                console.warn('State restore warning', e);
+            }
+            renderUserNavArea();
+        }
+
+        function saveInteractions() {
+            try {
+                localStorage.setItem(STORAGE_KEYS.INTERACTIONS, JSON.stringify(appState.interactions));
+            } catch (e) {}
+        }
+
+        function renderUserNavArea() {
+            const navArea = document.getElementById('nav-user-area');
+            const composerAvatar = document.getElementById('composer-avatar');
+
+            if (appState.currentUser) {
+                const u = appState.currentUser;
+                const initials = u.name.slice(0, 2).toUpperCase();
+                navArea.innerHTML = `
+                    <button onclick="navigateTo('profile')" class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full elevated-box hover:opacity-90 transition">
+                        <div class="w-7 h-7 rounded-full btn-primary flex items-center justify-center text-xs font-bold">${initials}</div>
+                        <div class="hidden sm:block text-left">
+                            <div class="text-xs font-bold leading-none">${escapeHtml(u.name.split(' ')[0])}</div>
+                            <div class="text-[10px]" style="color: var(--accent-secondary);">${escapeHtml(u.role)}</div>
+                        </div>
+                    </button>
+                `;
+                if (composerAvatar) composerAvatar.textContent = initials;
+            } else {
+                navArea.innerHTML = `
+                    <button onclick="openAuthModal('signup')" class="px-3.5 py-2 rounded-full elevated-box text-xs font-bold hover:opacity-90 transition">
+                        <i class="fa-regular fa-user mr-1"></i>Join / Sign In
+                    </button>
+                `;
+                if (composerAvatar) composerAvatar.textContent = 'J';
+            }
+        }
+
+        function openAuthModal(tab = 'signup') {
+            switchAuthTab(tab);
+            document.getElementById('auth-modal').classList.remove('hidden');
+        }
+
+        function switchAuthTab(tab) {
+            const signupForm = document.getElementById('signup-form');
+            const loginForm = document.getElementById('login-form');
+            const tabSignup = document.getElementById('auth-tab-signup');
+            const tabLogin = document.getElementById('auth-tab-login');
+
+            if (tab === 'signup') {
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                tabSignup.classList.add('btn-primary');
+                tabLogin.classList.remove('btn-primary');
+            } else {
+                signupForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+                tabLogin.classList.add('btn-primary');
+                tabSignup.classList.remove('btn-primary');
+            }
+        }
+
+        function handleSignup(e) {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value.trim();
+            let handle = document.getElementById('signup-handle').value.trim();
+            if (!handle.startsWith('@')) handle = '@' + handle;
+            const role = document.getElementById('signup-role').value;
+            const email = document.getElementById('signup-email').value.trim();
+            const bio = document.getElementById('signup-bio').value.trim() || `${role} creating original art & productions on Jaadu.`;
+
+            const newUser = {
+                id: 'user_' + Date.now(),
+                name,
+                handle,
+                role,
+                email,
+                bio,
+                followers: 128,
+                verified: true,
+                color: 'from-purple-600 to-amber-500'
+            };
+
+            appState.currentUser = newUser;
+            localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(newUser));
+            closeModal('auth-modal');
+            renderUserNavArea();
+            renderProfileView();
+            showToast(`Welcome to Jaadu, ${name} (${role})!`);
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            const idInput = document.getElementById('login-identifier').value.trim();
+            const name = idInput.replace('@', '').split('.')[0] || 'Creator';
+            const formattedName = name.charAt(0).toUpperCase() + name.slice(1);
+
+            const user = {
+                id: 'user_login',
+                name: formattedName,
+                handle: idInput.startsWith('@') ? idInput : '@' + name.toLowerCase(),
+                role: 'Singer',
+                email: idInput.includes('@') ? idInput : `${name.toLowerCase()}@jaadu.studio`,
+                bio: 'Vocalist & independent creator streaming on Jaadu.',
+                followers: 540,
+                verified: true,
+                color: 'from-indigo-600 to-pink-500'
+            };
+
+            appState.currentUser = user;
+            localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(user));
+            closeModal('auth-modal');
+            renderUserNavArea();
+            renderProfileView();
+            showToast(`Signed in as ${user.name}!`);
+        }
+
+        function loginAsDemoCreator() {
+            const demoUser = {
+                id: 'demo_creator',
+                name: 'Aria Sharma',
+                handle: '@aria_jaadu',
+                role: 'Singer',
+                email: 'aria@jaadu.studio',
+                bio: 'Playback Singer, Composer & Visual Storyteller. Streaming 500+ studio tracks on Jaadu.',
+                followers: 14200,
+                verified: true,
+                color: 'from-purple-600 to-amber-500'
+            };
+            appState.currentUser = demoUser;
+            localStorage.setItem(STORAGE_KEYS.USER, JSON.stringify(demoUser));
+            closeModal('auth-modal');
+            renderUserNavArea();
+            renderProfileView();
+            showToast('Logged in with Demo Creator Account (@aria_jaadu)!');
+        }
+
+        function logoutUser() {
+            appState.currentUser = null;
+            localStorage.removeItem(STORAGE_KEYS.USER);
+            renderUserNavArea();
+            renderProfileView();
+            showToast('Signed out of studio account.');
+        }
+
+        /* ==========================================================================
+           7. UPLOAD STUDIO (PUBLISH SONGS, VIDEOS, TRAILERS, TEASERS, ANNOUNCEMENTS)
+           ========================================================================== */
+        function openUploadModal(defaultCategory = 'Song') {
+            if (!appState.currentUser) {
+                showToast('Create or sign into a creator account first to upload!');
+                openAuthModal('signup');
+                return;
+            }
+            document.getElementById('upload-category').value = defaultCategory;
+            appState.pendingUploadFileUrl = null;
+            appState.pendingUploadFileType = null;
+            document.getElementById('upload-file-label').textContent = 'Attach Audio / Video / Cover File (Optional)';
+            document.getElementById('upload-modal').classList.remove('hidden');
+        }
+
+        function handleFileSelect(input) {
+            const file = input.files && input.files[0];
+            if (!file) return;
+            appState.pendingUploadFileUrl = URL.createObjectURL(file);
+            appState.pendingUploadFileType = file.type;
+            document.getElementById('upload-file-label').textContent = `Attached: ${file.name}`;
+        }
+
+        function handlePublishPost(e) {
+            e.preventDefault();
+            if (!appState.currentUser) return;
+
+            const category = document.getElementById('upload-category').value;
+            const genre = document.getElementById('upload-genre').value;
+            const title = document.getElementById('upload-title').value.trim();
+            const caption = document.getElementById('upload-caption').value.trim();
+
+            const newPost = {
+                id: 'user_post_' + Date.now(),
+                trackNumber: appState.items.length + 1,
+                title,
+                category,
+                genre,
+                creator: appState.currentUser,
+                caption,
+                durationSec: 180,
+                gradient: COVER_GRADIENTS[Math.floor(Math.random() * COVER_GRADIENTS.length)],
+                likes: 1,
+                loves: 1,
+                avgRating: 5.0,
+                ratingCount: 1,
+                plays: 1,
+                timestamp: 'Just now',
+                customMediaUrl: appState.pendingUploadFileUrl,
+                customMediaType: appState.pendingUploadFileType,
+                synthSeed: {
+                    baseFreq: 196.0,
+                    scaleType: 'pentatonic',
+                    tempo: 104,
+                    waveform: 'triangle'
+                },
+                comments: []
+            };
+
+            appState.items.unshift(newPost);
+
+            // Persist user-created posts (without temporary blob URLs)
+            try {
+                const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.POSTS) || '[]');
+                const serializable = { ...newPost, customMediaUrl: null };
+                localStorage.setItem(STORAGE_KEYS.POSTS, JSON.stringify([serializable, ...existing]));
+            } catch (err) {}
+
+            document.getElementById('stat-total-tracks').textContent = appState.items.length;
+            closeModal('upload-modal');
+            e.target.reset();
+            navigateTo('feed');
+            setFeedCategory('All');
+            showToast(`Published "${title}" (${category}) to Jaadu!`);
+
+            // Auto-play if it's a Song or Video
+            if (category !== 'Announcement') {
+                playItemById(newPost.id);
+            }
+        }
+
+        /* ==========================================================================
+           8. SOCIAL INTERACTIONS: LIKE, LOVE, 5-STAR HOVER RATING, COMMENTS, FOLLOW
+           ========================================================================== */
+        function getItemInteraction(id) {
+            if (!appState.interactions[id]) {
+                appState.interactions[id] = { liked: false, loved: false, userRating: 0, comments: [] };
+            }
+            return appState.interactions[id];
+        }
+
+        function toggleLike(id) {
+            const inter = getItemInteraction(id);
+            inter.liked = !inter.liked;
+            saveInteractions();
+            refreshCardSocialUI(id);
+        }
+
+        function toggleLove(id) {
+            const inter = getItemInteraction(id);
+            inter.loved = !inter.loved;
+            saveInteractions();
+            refreshCardSocialUI(id);
+        }
+
+        // Hover preview for 5-star rating
+        function previewStars(id, hoverVal) {
+            const labels = ['', '1★ Fair', '2★ Good', '3★ Great', '4★ Amazing', '5★ Masterpiece'];
+            const labelEl = document.getElementById(`star-label-${id}`);
+            if (labelEl) labelEl.textContent = labels[hoverVal] || '';
+
+            for (let s = 1; s <= 5; s++) {
+                const starEl = document.getElementById(`star-${id}-${s}`);
+                if (starEl) {
+                    starEl.style.color = s <= hoverVal ? 'var(--star-active)' : 'var(--text-muted)';
+                }
+            }
+        }
+
+        function resetStars(id) {
+            const inter = getItemInteraction(id);
+            const current = inter.userRating || 0;
+            const labelEl = document.getElementById(`star-label-${id}`);
+            if (labelEl) labelEl.textContent = current ? `You rated ${current}★` : 'Rate';
+
+            for (let s = 1; s <= 5; s++) {
+                const starEl = document.getElementById(`star-${id}-${s}`);
+                if (starEl) {
+                    starEl.style.color = s <= current ? 'var(--star-active)' : 'var(--text-muted)';
+                }
+            }
+        }
+
+        function rateItem(id, ratingVal) {
+            const item = appState.items.find(x => x.id === id);
+            if (!item) return;
+
+            const inter = getItemInteraction(id);
+            const isFirstVote = inter.userRating === 0;
+            const oldTotal = item.avgRating * item.ratingCount;
+
+            if (isFirstVote) {
+                item.ratingCount += 1;
+                item.avgRating = Number(((oldTotal + ratingVal) / item.ratingCount).toFixed(1));
+            } else {
+                item.avgRating = Number(((oldTotal - inter.userRating + ratingVal) / item.ratingCount).toFixed(1));
+            }
+
+            inter.userRating = ratingVal;
+            saveInteractions();
+            refreshCardSocialUI(id);
+            showToast(`Rated "${item.title}" ${ratingVal} out of 5 stars!`);
+        }
+
+        function toggleCommentsDrawer(id) {
+            const box = document.getElementById(`comments-box-${id}`);
+            if (box) box.classList.toggle('hidden');
+        }
+
+        function submitComment(e, id) {
+            e.preventDefault();
+            const input = document.getElementById(`comment-input-${id}`);
+            const text = input.value.trim();
+            if (!text) return;
+
+            const authorName = appState.currentUser ? appState.currentUser.name : 'Guest Listener';
+            const authorRole = appState.currentUser ? appState.currentUser.role : 'Fan';
+
+            const inter = getItemInteraction(id);
+            inter.comments.push({ user: authorName, role: authorRole, text, time: 'Just now' });
+            saveInteractions();
+
+            input.value = '';
+            refreshCardSocialUI(id);
+            const box = document.getElementById(`comments-box-${id}`);
+            if (box) box.classList.remove('hidden');
+            showToast('Comment posted!');
+        }
+
+        function toggleFollowCreator(creatorId) {
+            if (appState.followedCreators.has(creatorId)) {
+                appState.followedCreators.delete(creatorId);
+                showToast('Unfollowed creator');
+            } else {
+                appState.followedCreators.add(creatorId);
+                showToast('Following creator! Their releases will appear in your feed.');
+            }
+            renderSuggestedCreators();
+            renderFeed();
+        }
+
+        function refreshCardSocialUI(id) {
+            const item = appState.items.find(x => x.id === id);
+            if (!item) return;
+            const card = document.getElementById(`post-card-${id}`);
+            if (card) {
+                const temp = document.createElement('div');
+                temp.innerHTML = buildPostCardHTML(item);
+                card.replaceWith(temp.firstElementChild);
+            }
+        }
+
+        /* ==========================================================================
+           9. MEDIA PLAYBACK & CINEMA MODAL CONTROLS
+           ========================================================================== */
+        function playItemById(id, openCinema = false) {
+            const idx = appState.items.findIndex(x => x.id === id);
+            if (idx === -1) return;
+
+            appState.currentTrackIndex = idx;
+            const item = appState.items[idx];
+            appState.trackProgress = 0;
+            appState.trackDuration = item.durationSec || 180;
+            appState.isPlaying = true;
+            item.plays += 1;
+
+            updatePlayerMetadataUI(item);
+            audioEngine.startTrack(item);
+
+            if (openCinema || ['Music Video', 'Trailer', 'Teaser'].includes(item.category)) {
+                if (openCinema) openCinemaModal(item);
+            }
+            renderFeed();
+        }
+
+        function togglePlayPause() {
+            const item = appState.items[appState.currentTrackIndex];
+            if (!item) return;
+
+            appState.isPlaying = !appState.isPlaying;
+            if (appState.isPlaying) {
+                audioEngine.startTrack(item);
+            }
+            updatePlayStateIcons();
+        }
+
+        function playNextTrack() {
+            const nextIdx = (appState.currentTrackIndex + 1) % appState.items.length;
+            playItemById(appState.items[nextIdx].id, !document.getElementById('cinema-modal').classList.contains('hidden'));
+        }
+
+        function playPrevTrack() {
+            const prevIdx = (appState.currentTrackIndex - 1 + appState.items.length) % appState.items.length;
+            playItemById(appState.items[prevIdx].id, !document.getElementById('cinema-modal').classList.contains('hidden'));
+        }
+
+        function playRandomTrack() {
+            const randIdx = Math.floor(Math.random() * appState.items.length);
+            playItemById(appState.items[randIdx].id);
+            showToast(`Shuffled to Track #${randIdx + 1}: ${appState.items[randIdx].title}`);
+        }
+
+        function seekAudio(pct) {
+            appState.trackProgress = Math.floor((pct / 100) * appState.trackDuration);
+            updatePlayerProgressUI();
+        }
+
+        function setVolume(val) {
+            appState.volume = val / 100;
+            audioEngine.setVolume(appState.volume);
+        }
+
+        function updatePlayerMetadataUI(item) {
+            document.getElementById('player-title').textContent = item.title;
+            document.getElementById('player-artist').textContent = `${item.creator.name} • ${item.category} • ${item.genre}`;
+            const cover = document.getElementById('player-cover');
+            cover.style.background = item.gradient;
+            cover.innerHTML = `<span class="text-xs font-extrabold">#${item.trackNumber}</span>`;
+            document.getElementById('player-duration').textContent = formatDuration(appState.trackDuration);
+            updatePlayStateIcons();
+        }
+
+        function updatePlayStateIcons() {
+            const icon = document.getElementById('player-play-icon');
+            const eq = document.getElementById('player-eq');
+            const cIcon = document.getElementById('cinema-play-icon');
+            const cText = document.getElementById('cinema-play-text');
+            const cCenter = document.getElementById('cinema-center-play');
+
+            if (appState.isPlaying) {
+                icon.className = 'fa-solid fa-pause';
+                eq.classList.remove('paused');
+                if (cIcon) cIcon.className = 'fa-solid fa-pause';
+                if (cText) cText.textContent = 'Pause';
+                if (cCenter) cCenter.classList.add('hidden');
+            } else {
+                icon.className = 'fa-solid fa-play ml-0.5';
+                eq.classList.add('paused');
+                if (cIcon) cIcon.className = 'fa-solid fa-play';
+                if (cText) cText.textContent = 'Play';
+                if (cCenter) cCenter.classList.remove('hidden');
+            }
+        }
+
+        function updatePlayerProgressUI() {
+            document.getElementById('player-current-time').textContent = formatDuration(Math.floor(appState.trackProgress));
+            const pct = Math.min(100, (appState.trackProgress / appState.trackDuration) * 100);
+            document.getElementById('player-seek').value = pct;
+        }
+
+        function openCinemaModalForCurrent() {
+            const item = appState.items[appState.currentTrackIndex];
+            if (item) openCinemaModal(item);
+        }
+
+        function openCinemaModal(item) {
+            const modal = document.getElementById('cinema-modal');
+            document.getElementById('cinema-badge').textContent = item.category;
+            document.getElementById('cinema-title').textContent = item.title;
+            document.getElementById('cinema-artist-tag').textContent = item.creator.handle;
+            document.getElementById('cinema-caption-overlay').textContent = item.caption;
+
+            const realVideo = document.getElementById('cinema-real-video');
+            const canvas = document.getElementById('cinema-canvas');
+
+            if (item.customMediaUrl && item.customMediaType && item.customMediaType.startsWith('video/')) {
+                realVideo.src = item.customMediaUrl;
+                realVideo.classList.remove('hidden');
+                canvas.classList.add('hidden');
+                realVideo.play();
+            } else {
+                realVideo.pause();
+                realVideo.classList.add('hidden');
+                canvas.classList.remove('hidden');
+                startCinemaVisualizer();
+            }
+
+            modal.classList.remove('hidden');
+            updatePlayStateIcons();
+        }
+
+        function closeCinemaModal() {
+            document.getElementById('cinema-modal').classList.add('hidden');
+            const realVideo = document.getElementById('cinema-real-video');
+            realVideo.pause();
+            if (cinemaAnimId) cancelAnimationFrame(cinemaAnimId);
+        }
+
+        /* ==========================================================================
+           10. RENDERING VIEWS (NEWSFEED, 500 TRACKS VAULT, CHARTS, PROFILE)
+           ========================================================================== */
+        function getFilteredItems() {
+            return appState.items.filter(item => {
+                const matchesCat = appState.feedCategory === 'All' || item.category === appState.feedCategory;
+                const matchesCreator = !appState.creatorFilter || item.creator.id === appState.creatorFilter;
+                const q = appState.searchQuery.toLowerCase();
+                const matchesQuery = !q ||
+                    item.title.toLowerCase().includes(q) ||
+                    item.creator.name.toLowerCase().includes(q) ||
+                    item.creator.role.toLowerCase().includes(q) ||
+                    item.genre.toLowerCase().includes(q) ||
+                    item.caption.toLowerCase().includes(q);
+                return matchesCat && matchesCreator && matchesQuery;
+            });
+        }
+
+        function renderFeed() {
+            const container = document.getElementById('feed-container');
+            const filtered = getFilteredItems();
+            const visible = filtered.slice(0, appState.feedLimit);
+
+            // Update filter banner
+            const banner = document.getElementById('filter-banner');
+            if (appState.searchQuery || appState.creatorFilter || appState.feedCategory !== 'All') {
+                banner.classList.remove('hidden');
+                document.getElementById('filter-banner-text').textContent =
+                    `Showing ${filtered.length} releases` +
+                    (appState.feedCategory !== 'All' ? ` in ${appState.feedCategory}` : '') +
+                    (appState.searchQuery ? ` matching "${appState.searchQuery}"` : '');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            if (visible.length === 0) {
+                container.innerHTML = `
+                    <div class="surface-card rounded-2xl p-10 text-center space-y-2">
+                        <i class="fa-solid fa-compact-disc text-3xl text-purple-400"></i>
+                        <div class="font-bold">No matching tracks or productions found</div>
+                        <p class="text-xs" style="color: var(--text-secondary);">Try clearing your search or switching categories.</p>
+                    </div>`;
+            } else {
+                container.innerHTML = visible.map(item => buildPostCardHTML(item)).join('');
+            }
+
+            const rem = Math.max(0, filtered.length - visible.length);
+            const loadWrap = document.getElementById('load-more-wrapper');
+            if (rem > 0) {
+                loadWrap.classList.remove('hidden');
+                document.getElementById('remaining-count').textContent = rem;
+            } else {
+                loadWrap.classList.add('hidden');
+            }
+
+            // Update active category pill styling
+            document.querySelectorAll('.cat-pill').forEach(btn => {
+                if (btn.dataset.cat === appState.feedCategory) {
+                    btn.classList.add('btn-primary');
+                    btn.classList.remove('elevated-box');
+                } else {
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('elevated-box');
+                }
+            });
+        }
+
+        function buildPostCardHTML(item) {
+            const inter = getItemInteraction(item.id);
+            const totalLikes = item.likes + (inter.liked ? 1 : 0);
+            const totalLoves = item.loves + (inter.loved ? 1 : 0);
+            const allComments = [...item.comments, ...inter.comments];
+            const isCurrentPlaying = appState.isPlaying && appState.items[appState.currentTrackIndex]?.id === item.id;
+            const isFollowing = appState.followedCreators.has(item.creator.id);
+
+            const roleColors = {
+                Singer: 'bg-purple-500/20 text-purple-300',
+                Director: 'bg-rose-500/20 text-rose-300',
+                Producer: 'bg-amber-500/20 text-amber-300',
+                Actor: 'bg-emerald-500/20 text-emerald-300'
+            };
+
+            const catIcons = {
+                'Song': 'fa-music',
+                'Music Video': 'fa-video',
+                'Trailer': 'fa-clapperboard',
+                'Teaser': 'fa-bolt',
+                'Announcement': 'fa-bullhorn'
+            };
+
+            const isVideoLike = ['Music Video', 'Trailer', 'Teaser'].includes(item.category);
+            const isAnnouncement = item.category === 'Announcement';
+
+            // Build 5 interactive hover stars
+            let starsHTML = '';
+            for (let s = 1; s <= 5; s++) {
+                const activeColor = s <= (inter.userRating || 0) ? 'var(--star-active)' : 'var(--text-muted)';
+                starsHTML += `
+                    <button type="button"
+                        id="star-${item.id}-${s}"
+                        onmouseenter="previewStars('${item.id}', ${s})"
+                        onclick="rateItem('${item.id}', ${s})"
+                        class="star-btn text-sm focus:outline-none"
+                        style="color: ${activeColor};"
+                        title="Rate ${s} star${s > 1 ? 's' : ''}">
+                        <i class="fa-solid fa-star"></i>
+                    </button>`;
+            }
+
+            return `
+            <article id="post-card-${item.id}" class="surface-card rounded-3xl overflow-hidden shadow-lg">
+                <!-- Post Header -->
+                <div class="p-4 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="filterByCreator('${item.creator.id}')">
+                        <div class="w-10 h-10 rounded-full bg-gradient-to-tr ${item.creator.color} flex items-center justify-center text-white font-extrabold text-sm shrink-0">
+                            ${escapeHtml(item.creator.name.slice(0, 2).toUpperCase())}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="font-bold text-sm truncate">${escapeHtml(item.creator.name)}</span>
+                                ${item.creator.verified ? '<i class="fa-solid fa-circle-check text-sky-400 text-xs"></i>' : ''}
+                                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold ${roleColors[item.creator.role] || 'bg-white/10'}">${escapeHtml(item.creator.role)}</span>
+                            </div>
+                            <div class="text-[11px] flex items-center gap-2" style="color: var(--text-secondary);">
+                                <span>${escapeHtml(item.creator.handle)}</span>
+                                <span>•</span>
+                                <span>${item.timestamp}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider elevated-box">
+                            <i class="fa-solid ${catIcons[item.category] || 'fa-music'} mr-1 text-amber-400"></i>${item.category}
+                        </span>
+                        ${item.creator.id !== appState.currentUser?.id ? `
+                            <button onclick="toggleFollowCreator('${item.creator.id}')" class="px-3 py-1 rounded-full text-xs font-bold transition ${isFollowing ? 'elevated-box' : 'btn-primary'}">
+                                ${isFollowing ? 'Following' : 'Follow'}
+                            </button>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <!-- Caption -->
+                <div class="px-4 pb-3 text-xs sm:text-sm leading-relaxed">
+                    <p>${escapeHtml(item.caption)}</p>
+                </div>
+
+                <!-- Interactive Media Artwork / Player Stage -->
+                ${!isAnnouncement ? `
+                <div class="mx-4 mb-3 rounded-2xl overflow-hidden relative group" style="background: ${item.gradient};">
+                    ${item.customMediaUrl && item.customMediaType?.startsWith('image/') ? `
+                        <img src="${item.customMediaUrl}" alt="${escapeHtml(item.title)}" class="w-full h-64 object-cover">
+                    ` : ''}
+                    <div class="p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-black/30 backdrop-blur-[2px]">
+                        <div class="flex items-center gap-4 min-w-0">
+                            <button onclick="playItemById('${item.id}', ${isVideoLike})"
+                                class="w-14 h-14 rounded-2xl bg-white text-slate-950 flex items-center justify-center text-xl shadow-xl shrink-0 hover:scale-105 transition">
+                                <i class="fa-solid ${isCurrentPlaying ? 'fa-pause' : 'fa-play ml-0.5'}"></i>
+                            </button>
+                            <div class="min-w-0 text-white">
+                                <div class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-amber-300">
+                                    <span>Track #${item.trackNumber}</span>
+                                    <span>•</span>
+                                    <span>${escapeHtml(item.genre)}</span>
+                                    <span>•</span>
+                                    <span>${formatDuration(item.durationSec)}</span>
+                                </div>
+                                <h3 class="text-base sm:text-lg font-extrabold truncate mt-0.5">${escapeHtml(item.title)}</h3>
+                                <div class="text-xs text-white/80 mt-0.5">
+                                    <i class="fa-solid fa-headphones mr-1"></i>${item.plays.toLocaleString()} streams
+                                </div>
+                            </div>
+                        </div>
+
+                        ${isVideoLike ? `
+                            <button onclick="playItemById('${item.id}', true)" class="px-4 py-2 rounded-xl bg-black/60 hover:bg-black/80 text-white text-xs font-bold flex items-center gap-2 self-start sm:self-center border border-white/20">
+                                <i class="fa-solid fa-expand text-amber-400"></i>
+                                <span>Watch ${item.category}</span>
+                            </button>
+                        ` : `
+                            <button onclick="playItemById('${item.id}', false)" class="px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold self-start sm:self-center">
+                                ${isCurrentPlaying ? 'Now Playing' : 'Listen Track'}
+                            </button>
+                        `}
+                    </div>
+                </div>
+                ` : `
+                <div class="mx-4 mb-3 p-4 rounded-2xl elevated-box border-l-4 border-amber-400">
+                    <div class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-1">Official Production Bulletin</div>
+                    <div class="text-base font-extrabold">${escapeHtml(item.title)}</div>
+                </div>
+                `}
+
+                <!-- Social Reaction Bar: Like, Love, 5-Star Hover Rating, Comments -->
+                <div class="px-4 py-3 border-t flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border-color);">
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <!-- Like Button -->
+                        <button onclick="toggleLike('${item.id}')" class="px-3 py-1.5 rounded-full elevated-box text-xs font-bold flex items-center gap-1.5 transition hover:opacity-85"
+                            style="color: ${inter.liked ? 'var(--like-active)' : 'var(--text-primary)'};">
+                            <i class="${inter.liked ? 'fa-solid' : 'fa-regular'} fa-thumbs-up"></i>
+                            <span>${totalLikes.toLocaleString()}</span>
+                        </button>
+
+                        <!-- Love Button -->
+                        <button onclick="toggleLove('${item.id}')" class="px-3 py-1.5 rounded-full elevated-box text-xs font-bold flex items-center gap-1.5 transition hover:opacity-85"
+                            style="color: ${inter.loved ? 'var(--heart-active)' : 'var(--text-primary)'};">
+                            <i class="${inter.loved ? 'fa-solid' : 'fa-regular'} fa-heart"></i>
+                            <span>${totalLoves.toLocaleString()}</span>
+                        </button>
+
+                        <!-- Comment Button -->
+                        <button onclick="toggleCommentsDrawer('${item.id}')" class="px-3 py-1.5 rounded-full elevated-box text-xs font-bold flex items-center gap-1.5 transition hover:opacity-85">
+                            <i class="fa-regular fa-comment"></i>
+                            <span>${allComments.length}</span>
+                        </button>
+                    </div>
+
+                    <!-- 5-Star Hover Rating Control -->
+                    <div class="flex items-center gap-2 px-3 py-1 rounded-full elevated-box" onmouseleave="resetStars('${item.id}')">
+                        <div class="flex items-center gap-1">${starsHTML}</div>
+                        <span class="text-xs font-extrabold text-amber-400">${item.avgRating.toFixed(1)}</span>
+                        <span id="star-label-${item.id}" class="text-[10px] hidden sm:inline" style="color: var(--text-secondary);">
+                            ${inter.userRating ? `You: ${inter.userRating}★` : `(${item.ratingCount})`}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Expandable Comments Section -->
+                <div id="comments-box-${item.id}" class="hidden px-4 pb-4 pt-2 border-t space-y-3" style="border-color: var(--border-color); background: rgba(0,0,0,0.08);">
+                    <div class="space-y-2 max-h-44 overflow-y-auto pr-1">
+                        ${allComments.map(c => `
+                            <div class="elevated-box rounded-xl px-3 py-2 text-xs">
+                                <div class="flex items-center justify-between mb-0.5">
+                                    <span class="font-bold">${escapeHtml(c.user)} <span class="text-[10px] font-normal" style="color: var(--accent-secondary);">• ${escapeHtml(c.role)}</span></span>
+                                    <span class="text-[10px]" style="color: var(--text-muted);">${c.time}</span>
+                                </div>
+                                <p style="color: var(--text-secondary);">${escapeHtml(c.text)}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <form onsubmit="submitComment(event, '${item.id}')" class="flex items-center gap-2">
+                        <input id="comment-input-${item.id}" type="text" placeholder="Add a comment or critique..." required
+                            class="flex-1 px-3.5 py-2 rounded-full elevated-box text-xs focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        <button type="submit" class="btn-primary px-4 py-2 rounded-full text-xs font-bold">Post</button>
+                    </form>
+                </div>
+            </article>`;
+        }
+
+        function loadMoreFeed() {
+            appState.feedLimit += 15;
+            renderFeed();
+        }
+
+        function setFeedCategory(cat) {
+            appState.feedCategory = cat;
+            appState.feedLimit = 15;
+            renderFeed();
+        }
+
+        function filterByCreator(creatorId) {
+            appState.creatorFilter = appState.creatorFilter === creatorId ? null : creatorId;
+            navigateTo('feed');
+            renderFeed();
+        }
+
+        function handleSearch(val) {
+            appState.searchQuery = val.trim();
+            document.getElementById('clear-search-btn').classList.toggle('hidden', !appState.searchQuery);
+            if (appState.currentView === 'library') {
+                renderLibraryView();
+            } else {
+                navigateTo('feed');
+                renderFeed();
+            }
+        }
+
+        function clearSearch() {
+            document.getElementById('global-search').value = '';
+            handleSearch('');
+        }
+
+        function resetAllFilters() {
+            appState.feedCategory = 'All';
+            appState.creatorFilter = null;
+            clearSearch();
+            renderFeed();
+        }
+
+        /* ==========================================================================
+           11. 500 TRACKS VAULT VIEW & PAGINATION
+           ========================================================================== */
+        function renderLibraryView() {
+            const genreFilter = document.getElementById('vault-genre-filter').value;
+            const q = appState.searchQuery.toLowerCase();
+
+            const tracks = appState.items.filter(item => {
+                const matchGenre = genreFilter === 'All' || item.genre === genreFilter;
+                const matchQuery = !q || item.title.toLowerCase().includes(q) || item.creator.name.toLowerCase().includes(q);
+                return matchGenre && matchQuery;
+            });
+
+            const pageSize = 25;
+            const totalPages = Math.max(1, Math.ceil(tracks.length / pageSize));
+            if (appState.libraryPage > totalPages) appState.libraryPage = totalPages;
+
+            const start = (appState.libraryPage - 1) * pageSize;
+            const pageItems = tracks.slice(start, start + pageSize);
+
+            const listEl = document.getElementById('library-list');
+            listEl.innerHTML = pageItems.map(t => {
+                const isPlayingThis = appState.isPlaying && appState.items[appState.currentTrackIndex]?.id === t.id;
+                return `
+                <div class="py-2.5 flex items-center justify-between gap-3 hover:bg-white/5 px-2 rounded-xl transition">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <button onclick="playItemById('${t.id}')" class="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow" style="background: ${t.gradient};">
+                            <i class="fa-solid ${isPlayingThis ? 'fa-pause' : 'fa-play text-xs'}"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold truncate">
+                                <span class="text-amber-400 mr-1">#${t.trackNumber}</span>${escapeHtml(t.title)}
+                            </div>
+                            <div class="text-[11px] truncate" style="color: var(--text-secondary);">
+                                ${escapeHtml(t.creator.name)} • ${escapeHtml(t.genre)} • ${t.category}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 shrink-0 text-xs">
+                        <span class="hidden sm:inline font-bold text-amber-400"><i class="fa-solid fa-star mr-1"></i>${t.avgRating.toFixed(1)}</span>
+                        <span class="font-mono text-[11px]" style="color: var(--text-secondary);">${formatDuration(t.durationSec)}</span>
+                        <button onclick="playItemById('${t.id}')" class="px-3 py-1 rounded-full elevated-box font-semibold hover:opacity-80">
+                            ${isPlayingThis ? 'Playing' : 'Play'}
+                        </button>
+                    </div>
+                </div>`;
+            }).join('');
+
+            document.getElementById('lib-page-info').textContent = `Showing ${tracks.length ? start + 1 : 0}–${Math.min(start + pageSize, tracks.length)} of ${tracks.length} tracks`;
+            document.getElementById('lib-prev-btn').disabled = appState.libraryPage <= 1;
+            document.getElementById('lib-next-btn').disabled = appState.libraryPage >= totalPages;
+        }
+
+        function changeLibraryPage(delta) {
+            appState.libraryPage += delta;
+            renderLibraryView();
+        }
+
+        /* ==========================================================================
+           12. TOP RATED CHARTS & PROFILE PAGE RENDERING
+           ========================================================================== */
+        function renderChartsView() {
+            const topItems = [...appState.items]
+                .sort((a, b) => (b.avgRating * 100 + b.plays * 0.001) - (a.avgRating * 100 + a.plays * 0.001))
+                .slice(0, 20);
+
+            document.getElementById('charts-list').innerHTML = topItems.map((item, idx) => `
+                <div class="elevated-box rounded-2xl p-3 flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-7 text-center font-extrabold text-sm ${idx < 3 ? 'text-amber-400' : ''}">#${idx + 1}</div>
+                        <button onclick="playItemById('${item.id}')" class="w-11 h-11 rounded-xl flex items-center justify-center text-white shrink-0" style="background: ${item.gradient};">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                        <div class="min-w-0">
+                            <div class="text-xs sm:text-sm font-bold truncate">${escapeHtml(item.title)}</div>
+                            <div class="text-[11px] truncate" style="color: var(--text-secondary);">${escapeHtml(item.creator.name)} (${item.creator.role}) • ${item.category}</div>
+                        </div>
+                    </div>
+                    <div class="text-right shrink-0">
+                        <div class="text-xs font-extrabold text-amber-400"><i class="fa-solid fa-star mr-1"></i>${item.avgRating.toFixed(1)}</div>
+                        <div class="text-[10px]" style="color: var(--text-secondary);">${item.plays.toLocaleString()} plays</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderProfileView() {
+            const headerCard = document.getElementById('profile-header-card');
+            const postsContainer = document.getElementById('profile-posts-container');
+
+            if (!appState.currentUser) {
+                headerCard.innerHTML = `
+                    <div class="p-8 text-center space-y-3">
+                        <div class="w-16 h-16 rounded-2xl btn-primary mx-auto flex items-center justify-center text-2xl">
+                            <i class="fa-solid fa-user-astronaut"></i>
+                        </div>
+                        <h2 class="text-xl font-extrabold">Your Creator Studio Profile</h2>
+                        <p class="text-xs max-w-md mx-auto" style="color: var(--text-secondary);">Sign up as a Singer, Director, Producer, or Actor to upload songs, music videos, trailers, and build your fanbase.</p>
+                        <div class="flex items-center justify-center gap-3 pt-2">
+                            <button onclick="openAuthModal('signup')" class="btn-primary px-5 py-2.5 rounded-full text-xs font-bold">Create Account</button>
+                            <button onclick="loginAsDemoCreator()" class="elevated-box px-5 py-2.5 rounded-full text-xs font-bold">Demo Creator Login</button>
+                        </div>
+                    </div>`;
+                postsContainer.innerHTML = '';
+                return;
+            }
+
+            const u = appState.currentUser;
+            const userPosts = appState.items.filter(p => p.creator.id === u.id || p.creator.handle === u.handle);
+            const filteredPosts = appState.profileTab === 'All'
+                ? userPosts
+                : userPosts.filter(p => appState.profileTab === 'Trailer' ? (p.category === 'Trailer' || p.category === 'Teaser') : p.category === appState.profileTab);
+
+            headerCard.innerHTML = `
+                <div class="h-28 bg-gradient-to-r ${u.color}"></div>
+                <div class="px-5 pb-5">
+                    <div class="flex flex-wrap items-end justify-between gap-3 -mt-10 mb-3">
+                        <div class="w-20 h-20 rounded-2xl border-4 flex items-center justify-center text-2xl font-extrabold text-white bg-gradient-to-tr ${u.color}" style="border-color: var(--bg-surface);">
+                            ${escapeHtml(u.name.slice(0, 2).toUpperCase())}
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openUploadModal()" class="btn-primary px-4 py-2 rounded-full text-xs font-bold">
+                                <i class="fa-solid fa-plus mr-1"></i>New Release
+                            </button>
+                            <button onclick="logoutUser()" class="elevated-box px-3.5 py-2 rounded-full text-xs font-semibold text-rose-400">
+                                Sign Out
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-xl font-extrabold">${escapeHtml(u.name)}</h2>
+                        <i class="fa-solid fa-circle-check text-sky-400 text-sm"></i>
+                        <span class="px-2.5 py-0.5 rounded-full text-xs font-bold" style="background: var(--badge-bg); color: var(--accent-secondary);">${escapeHtml(u.role)}</span>
+                    </div>
+                    <div class="text-xs mb-2" style="color: var(--text-secondary);">${escapeHtml(u.handle)}</div>
+                    <p class="text-xs sm:text-sm mb-4">${escapeHtml(u.bio)}</p>
+                    <div class="grid grid-cols-3 gap-3 text-center">
+                        <div class="elevated-box rounded-xl p-2.5">
+                            <div class="text-base font-extrabold">${userPosts.length}</div>
+                            <div class="text-[11px]" style="color: var(--text-secondary);">Releases</div>
+                        </div>
+                        <div class="elevated-box rounded-xl p-2.5">
+                            <div class="text-base font-extrabold">${u.followers.toLocaleString()}</div>
+                            <div class="text-[11px]" style="color: var(--text-secondary);">Followers</div>
+                        </div>
+                        <div class="elevated-box rounded-xl p-2.5">
+                            <div class="text-base font-extrabold text-amber-400">4.9 ★</div>
+                            <div class="text-[11px]" style="color: var(--text-secondary);">Studio Rating</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.querySelectorAll('.ptab-btn').forEach(btn => {
+                if (btn.dataset.ptab === appState.profileTab) {
+                    btn.classList.add('btn-primary');
+                    btn.classList.remove('elevated-box');
+                } else {
+                    btn.classList.remove('btn-primary');
+                    btn.classList.add('elevated-box');
+                }
+            });
+
+            if (filteredPosts.length === 0) {
+                postsContainer.innerHTML = `
+                    <div class="surface-card rounded-2xl p-8 text-center space-y-2">
+                        <div class="font-bold text-sm">No releases in this category yet</div>
+                        <p class="text-xs" style="color: var(--text-secondary);">Click "New Release" above to publish your first track, music video, trailer, or art update!</p>
+                    </div>`;
+            } else {
+                postsContainer.innerHTML = filteredPosts.map(p => buildPostCardHTML(p)).join('');
+            }
+        }
+
+        function setProfileTab(tab) {
+            appState.profileTab = tab;
+            renderProfileView();
+        }
+
+        /* ==========================================================================
+           13. NAVIGATION, SIDEBARS, NOTIFICATIONS & HELPERS
+           ========================================================================== */
+        function navigateTo(viewName) {
+            appState.currentView = viewName;
+            ['feed', 'library', 'charts', 'profile'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+            });
+
+            document.querySelectorAll('.nav-item').forEach(btn => {
+                if (btn.dataset.nav === viewName) {
+                    btn.style.background = 'var(--badge-bg)';
+                    btn.style.color = 'var(--accent-secondary)';
+                } else {
+                    btn.style.background = 'transparent';
+                    btn.style.color = 'var(--text-primary)';
+                }
+            });
+
+            if (viewName === 'library') renderLibraryView();
+            if (viewName === 'charts') renderChartsView();
+            if (viewName === 'profile') renderProfileView();
+        }
+
+        function renderStoriesAndCreators() {
+            const storiesBar = document.getElementById('stories-bar');
+            storiesBar.innerHTML = CREATORS_POOL.map(c => `
+                <button onclick="filterByCreator('${c.id}')" class="flex flex-col items-center gap-1.5 shrink-0 group">
+                    <div class="p-0.5 rounded-full bg-gradient-to-tr ${c.color} group-hover:scale-105 transition">
+                        <div class="w-12 h-12 rounded-full flex items-center justify-center font-extrabold text-sm text-white border-2" style="border-color: var(--bg-surface);">
+                            ${c.name.slice(0, 2).toUpperCase()}
+                        </div>
+                    </div>
+                    <span class="text-[11px] font-semibold max-w-[68px] truncate">${c.name.split(' ')[0]}</span>
+                    <span class="text-[9px] -mt-1" style="color: var(--text-muted);">${c.role}</span>
+                </button>
+            `).join('');
+
+            renderSuggestedCreators();
+        }
+
+        function renderSuggestedCreators() {
+            const container = document.getElementById('suggested-creators');
+            container.innerHTML = CREATORS_POOL.slice(0, 5).map(c => {
+                const isFollowing = appState.followedCreators.has(c.id);
+                return `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5 min-w-0 cursor-pointer" onclick="filterByCreator('${c.id}')">
+                        <div class="w-8 h-8 rounded-full bg-gradient-to-tr ${c.color} flex items-center justify-center text-xs font-bold text-white shrink-0">
+                            ${c.name.slice(0, 2).toUpperCase()}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-xs font-bold truncate">${c.name}</div>
+                            <div class="text-[10px]" style="color: var(--text-secondary);">${c.role} • ${(c.followers / 1000).toFixed(1)}k</div>
+                        </div>
+                    </div>
+                    <button onclick="toggleFollowCreator('${c.id}')" class="px-2.5 py-1 rounded-full text-[11px] font-bold ${isFollowing ? 'elevated-box' : 'btn-primary'}">
+                        ${isFollowing ? 'Following' : 'Follow'}
+                    </button>
+                </div>`;
+            }).join('');
+        }
+
+        function initNotifications() {
+            const notifs = [
+                { icon: 'fa-star text-amber-400', text: 'Your feed is loaded with 500 playable tracks across 48 creators.' },
+                { icon: 'fa-film text-rose-400', text: 'Zoya Qureshi premiered "NEON MONSOON — Official Music Video".' },
+                { icon: 'fa-music text-purple-400', text: 'Aarav Malhotra dropped "Ishq-e-Jaadu" in Sufi Fusion.' }
+            ];
+            document.getElementById('notif-list').innerHTML = notifs.map(n => `
+                <div class="elevated-box rounded-xl p-2.5 flex items-start gap-2.5">
+                    <i class="fa-solid ${n.icon} mt-0.5"></i>
+                    <span>${n.text}</span>
+                </div>
+            `).join('');
+        }
+
+        function toggleNotifications() {
+            document.getElementById('notif-dropdown').classList.toggle('hidden');
+        }
+
+        function markNotificationsRead() {
+            document.getElementById('notif-dot').classList.add('hidden');
+            document.getElementById('notif-dropdown').classList.add('hidden');
+            showToast('All studio notifications marked as read.');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            el.className = 'surface-card px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2 border-l-4 border-amber-400 pointer-events-auto';
+            el.innerHTML = `<i class="fa-solid fa-sparkles text-amber-400"></i><span>${escapeHtml(msg)}</span>`;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 3200);
+        }
+
+        function formatDuration(sec) {
+            const m = Math.floor(sec / 60);
+            const s = Math.floor(sec % 60);
+            return `${m}:${s < 10 ? '0' : ''}${s}`;
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        /* ==========================================================================
+           14. BOOTSTRAP APPLICATION ON LOAD
+           ========================================================================== */
+        window.addEventListener('DOMContentLoaded', () => {
+            const savedTheme = localStorage.getItem(STORAGE_KEYS.THEME) || 'midnight';
+            setTheme(savedTheme);
+
+            appState.items = generateCatalog();
+            document.getElementById('stat-total-tracks').textContent = appState.items.length;
+
+            loadUserState();
+            renderStoriesAndCreators();
+            initNotifications();
+            navigateTo('feed');
+            renderFeed();
+
+            // Pre-load Track #1 metadata in sticky player
+            if (appState.items.length > 0) {
+                updatePlayerMetadataUI(appState.items[0]);
+            }
+        });
+    </script>
+</body>
+</html>
